@@ -250,7 +250,7 @@ function fmt(v,dec,group=true){if(!isFinite(v))return '—';const neg=v<0;let s=
 function dmsC(v,dec=1){return GEO.dms(v,dec).replace('.',',');}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 let mode=(store.get('tm87.mode')==='wgs')?'wgs':'egsa';
-const idx={s5:null,s50:null};
+const idx={s5:null,s50:null}, idxErr={s5:false,s50:false};
 let last=null;
 
 function setMode(m,convert){
@@ -264,7 +264,7 @@ function setMode(m,convert){
     ?'Δεκαδικά με κόμμα ή τελεία. Τα κενά στις χιλιάδες επιτρέπονται.'
     :'Δεκαδικές μοίρες (40,2564) ή μοίρες-λεπτά-δεύτερα (40°15\'23,1" ή 40 15 23.1).';
 }
-function sheetName(slot,r){const ix=idx[slot];if(!ix)return null;const hits=SHEETS.find(ix,ix.crs==='egsa'?{E:r.E,N:r.N}:{lam:r.wgs.lam,phi:r.wgs.phi});
+function sheetName(slot,r){const ix=idx[slot];if(!ix)return idxErr[slot]?'— (η διανομή δεν φορτώθηκε)':null;const hits=SHEETS.find(ix,ix.crs==='egsa'?{E:r.E,N:r.N}:{lam:r.wgs.lam,phi:r.wgs.phi});
   if(!hits.length)return '— (εκτός διανομής)';return hits.map(h=>h.p[ix.field]??'?').join(' / ');}
 function calc(){
   const err=$('err');err.hidden=true;
@@ -323,7 +323,7 @@ function decode(d,extra){const feats=d.g.map((rings,i)=>{const r=rings.map(fl=>{
 async function loadIdx(slot,file,embed,extra){const st=$('st-'+slot);
   try{let d=window[embed];if(!d){const res=await fetch(file);if(!res.ok)throw new Error(res.status);d=await res.json();}
     idx[slot]=decode(d,extra);st.textContent=`${idx[slot].count} φύλλα · ΕΓΣΑ87`;st.className='status ok';}
-  catch(e){st.textContent='Η διανομή δεν φορτώθηκε. Ανοίξτε το αρχείο μαζί με τον φάκελο data.';st.className='status';}
+  catch(e){idxErr[slot]=true;st.textContent='Η διανομή δεν φορτώθηκε ('+(e.message||e)+').';st.className='status';}
   if(last)render(last);}
 loadIdx('s5','data/fyla5k.json','EMBED_5K');
 loadIdx('s50','data/fyla50k.json','EMBED_50K',(p,i)=>{});
