@@ -101,15 +101,6 @@ table.kv td:last-child{white-space:pre-line;font-family:var(--mono);font-size:.9
   <div class="tbl"><table class="kv" id="coords"></table></div>
 </section>
 
-<section class="card" aria-labelledby="h-ix">
-  <h2 id="h-ix">Διανομές φύλλων χάρτη</h2>
-  <div class="idx">
-    <div class="slot"><b>Τοπογραφικό Διάγραμμα 1:5.000</b><span class="status" id="st-s5">Φόρτωση…</span></div>
-    <div class="slot"><b>Φύλλο χάρτη 1:50.000</b><span class="status" id="st-s50">Φόρτωση…</span></div>
-  </div>
-  <p class="hint">Ενσωματωμένες διανομές σε ΕΓΣΑ87, από τα αρχεία 1_5000.zip και 1_50000.zip.</p>
-</section>
-
 <section class="card notes" aria-labelledby="h-nt">
   <h2 id="h-nt">Παράμετροι και τύποι</h2>
   <ul>
@@ -328,7 +319,7 @@ function decode(d,extra){const feats=d.g.map((rings,i)=>{const r=rings.map(fl=>{
   let a=Infinity,b=Infinity,c=-Infinity,e=-Infinity;for(const rr of r)for(const[x,y]of rr){if(x<a)a=x;if(y<b)b=y;if(x>c)c=x;if(y>e)e=y;}
   const p={name:d.n[i]};if(extra)extra(p,i);return{p,r,b:[a,b,c,e]};});
   return{crs:'egsa',field:'name',count:feats.length,feats};}
-async function loadIdx(slot,file,embed,extra){const st=$('st-'+slot);
+async function loadIdx(slot,file,embed,extra){const st=$('st-'+slot)||{};
   try{let d=window[embed];if(!d){const res=await fetch(file);if(!res.ok)throw new Error(res.status);d=await res.json();}
     idx[slot]=decode(d,extra);st.textContent=`${idx[slot].count} φύλλα · ΕΓΣΑ87`;st.className='status ok';}
   catch(e){idxErr[slot]=true;st.textContent='Η διανομή δεν φορτώθηκε ('+(e.message||e)+').';st.className='status';}
