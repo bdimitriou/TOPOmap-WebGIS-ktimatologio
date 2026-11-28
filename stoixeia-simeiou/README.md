@@ -14,3 +14,11 @@
 
 Παράμετροι: ΤΜ87 (GRS80, λ₀ = 24°, k₀ = 0,9996, E₀ = 500 000 m). ΕΓΣΑ87 ↔ WGS84 με 3 παραμέτρους
 (−199,87 / 74,79 / 246,62 m), ακρίβεια ~1 m.
+
+## Πρόγραμμα για Windows
+
+`Stoixeia_Simeiou_EGSA87.exe`: διπλό κλικ και ανοίγει το πρόγραμμα στον browser (χωρίς εγκατάσταση, χωρίς internet).
+Το αρχείο αποθηκεύεται στο `%LOCALAPPDATA%\StoixeiaSimeiouEGSA87`.
+
+Κατασκευή από τον πηγαίο κώδικα (`exe-src/`): αντιγράψτε το HTML ως `exe-src/page.html` και τρέξτε
+`go-winres make --arch amd64` και `GOOS=windows GOARCH=amd64 go build -ldflags "-s -w -H windowsgui"`.
