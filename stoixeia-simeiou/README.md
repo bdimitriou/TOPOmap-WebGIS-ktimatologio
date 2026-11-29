@@ -1,3 +1,5 @@
+> **Το πρόγραμμα μεταφέρθηκε στο https://github.com/topocalcsurveying/stoixeia-simeiou** (νέες εκδόσεις: …/releases/latest).
+
 # Στοιχεία Σημείου ΕΓΣΑ87
 
 Ανοίξτε το `Stoixeia_Simeiou_EGSA87.html` σε οποιονδήποτε browser (λειτουργεί χωρίς internet).
