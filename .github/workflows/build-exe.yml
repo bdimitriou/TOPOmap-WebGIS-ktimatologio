@@ -1,11 +1,11 @@
 # Φτιάχνει το πρόγραμμα για Windows και το ανεβάζει σε GitHub Release.
-# Νέα έκδοση: αλλάξτε το __version__ στο stoixeia-simeiou/python/stoixeia_simeiou/__init__.py
-# και στείλτε tag ίδιου αριθμού, π.χ. v1.4.0.
+# Νέα έκδοση: αλλάξτε το __version__ στο stoixeia-simeiou/python/stoixeia_simeiou/__init__.py,
+# μετά στο GitHub: Releases → Draft a new release → tag ίδιου αριθμού (π.χ. v1.4.0) → Publish release.
 name: Build Windows exe
 
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
         run: python -m pytest -q tests
 
       - name: Η έκδοση ταιριάζει με το tag
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.event_name == 'release'
         run: |
           $v = python -c "import stoixeia_simeiou as m; print(m.__version__)"
           if ("v$v" -ne "${{ github.ref_name }}") { throw "__version__ = $v, tag = ${{ github.ref_name }}" }
@@ -65,11 +65,12 @@ jobs:
             stoixeia-simeiou/python/dist/Stoixeia_Simeiou_EGSA87_portable.exe
             stoixeia-simeiou/python/dist/SHA256SUMS.txt
 
-      - name: GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Αρχεία στο GitHub Release
+        if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
-          name: Στοιχεία Σημείου ΕΓΣΑ87 ${{ github.ref_name }}
+          tag_name: ${{ github.event.release.tag_name }}
+          append_body: true
           body: |
             **Λήψη:** `Stoixeia_Simeiou_EGSA87.zip` → αποσυμπίεση → `Stoixeia_Simeiou_EGSA87.exe`.
             Εναλλακτικά ένα αρχείο: `Stoixeia_Simeiou_EGSA87_portable.exe`.
