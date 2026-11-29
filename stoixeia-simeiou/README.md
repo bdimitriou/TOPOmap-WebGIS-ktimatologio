@@ -27,3 +27,7 @@
 
 Κατασκευή από τον πηγαίο κώδικα (`exe-src/`): αντιγράψτε το HTML ως `exe-src/page.html` και τρέξτε
 `go-winres make --arch amd64` και `GOOS=windows GOARCH=amd64 go build -ldflags "-s -w -H windowsgui"`.
+
+## Έκδοση Python
+
+Το ίδιο πρόγραμμα σε Python (tkinter) βρίσκεται στον φάκελο [`python/`](python/README.md).
