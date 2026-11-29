@@ -10,7 +10,9 @@ from importlib import resources
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from . import __version__, calc, export, geo, sheets
+import threading
+
+from . import __version__, calc, export, geo, sheets, update
 from .geo import D, dms, fmt
 
 SETTINGS = Path.home() / ".stoixeia_simeiou.json"
@@ -95,14 +97,38 @@ class App(tk.Tk):
             pass
         ttk.Label(top, text="Στοιχεία Σημείου ΕΓΣΑ87", font=("Segoe UI", 16, "bold")).pack(side="left", padx=16)
 
+        self.upd_bar = tk.Frame(self, bg="#fff3bf")
+        self.upd_lbl = tk.Label(self.upd_bar, bg="#fff3bf", fg="#5c3c00", font=("Segoe UI", 10, "bold"))
+        self.upd_lbl.pack(side="left", padx=12, pady=6)
+        self.upd_btn = ttk.Button(self.upd_bar, text="Λήψη νέας έκδοσης")
+        self.upd_btn.pack(side="left")
+        ttk.Button(top, text="Έλεγχος για ενημέρωση", command=lambda: self.check_update(manual=True)).pack(side="right")
+
         nb = ttk.Notebook(self)
         nb.pack(fill="both", expand=True, padx=10, pady=(0, 10))
+        self._nb = nb
         self.tab_point(nb)
         self.tab_batch(nb)
         self.tab_distance(nb)
         self.tab_first(nb)
         self.tab_area(nb)
         self.protocol("WM_DELETE_WINDOW", self.on_close)
+        if self.settings.get("check_updates", True):
+            self.after(1500, self.check_update)
+
+    def check_update(self, manual=False):
+        def work():
+            info = update.latest()
+            self.after(0, lambda: self._show_update(info, manual))
+        threading.Thread(target=work, daemon=True).start()
+
+    def _show_update(self, info, manual):
+        if info:
+            self.upd_lbl.configure(text=f"Υπάρχει νέα έκδοση {info['version']} (έχετε την {__version__}).")
+            self.upd_btn.configure(command=lambda: webbrowser.open(info["url"]))
+            self.upd_bar.pack(fill="x", before=self._nb)
+        elif manual:
+            messagebox.showinfo("Ενημέρωση", f"Έχετε την τελευταία έκδοση ({__version__}) ή δεν υπάρχει σύνδεση στο internet.", parent=self)
 
     def _set_icon(self):
         try:

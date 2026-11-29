@@ -90,3 +90,20 @@ def test_dxf_and_kml(tmp_path):
     assert doc.modelspace()[1].dxf.text.startswith("Σύγκλιση")
     export.kml(tmp_path / "t.kml", "Σημεία", [("Σ1", "", 40.26, 22.5)])
     assert "<coordinates>22.50000000,40.26000000,0</coordinates>" in (tmp_path / "t.kml").read_text(encoding="utf-8")
+
+
+def test_update_version_compare(monkeypatch):
+    from stoixeia_simeiou import update
+    assert update.is_newer("v1.10.0", "1.9.3") and not update.is_newer("v1.4.0", "1.4.0") and not update.is_newer("", "1.0.0")
+
+    class Resp:
+        def __init__(self, body): self.body = body
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self, *a): return self.body
+    import json as _j
+    monkeypatch.setattr(update.urllib.request, "urlopen", lambda *a, **k: Resp(_j.dumps({"tag_name": "v99.0.0", "html_url": "https://x"}).encode()))
+    assert update.latest() == {"version": "99.0.0", "url": "https://x", "notes": ""}
+    def boom(*a, **k): raise OSError("offline")
+    monkeypatch.setattr(update.urllib.request, "urlopen", boom)
+    assert update.latest() is None

@@ -1,0 +1,82 @@
+# Φτιάχνει το πρόγραμμα για Windows και το ανεβάζει σε GitHub Release.
+# Νέα έκδοση: αλλάξτε το __version__ στο stoixeia-simeiou/python/stoixeia_simeiou/__init__.py
+# και στείλτε tag ίδιου αριθμού, π.χ. v1.4.0.
+name: Build Windows exe
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: stoixeia-simeiou/python
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Εργαλεία
+        run: python -m pip install --upgrade pip pytest pyinstaller ezdxf
+
+      - name: Έλεγχοι
+        run: python -m pytest -q tests
+
+      - name: Η έκδοση ταιριάζει με το tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          $v = python -c "import stoixeia_simeiou as m; print(m.__version__)"
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "__version__ = $v, tag = ${{ github.ref_name }}" }
+
+      - name: Δημιουργία (φάκελος, λιγότεροι ψευδείς συναγερμοί antivirus)
+        run: >
+          python -m PyInstaller --noconfirm --onedir --windowed --name Stoixeia_Simeiou_EGSA87
+          --icon stoixeia_simeiou/data/icon.ico
+          --add-data "stoixeia_simeiou/data;stoixeia_simeiou/data"
+          run.pyw
+
+      - name: Δημιουργία (ένα αρχείο exe)
+        run: >
+          python -m PyInstaller --noconfirm --onefile --windowed --name Stoixeia_Simeiou_EGSA87_portable
+          --icon stoixeia_simeiou/data/icon.ico
+          --add-data "stoixeia_simeiou/data;stoixeia_simeiou/data"
+          run.pyw
+
+      - name: Πακετάρισμα
+        run: |
+          Compress-Archive -Path dist/Stoixeia_Simeiou_EGSA87 -DestinationPath dist/Stoixeia_Simeiou_EGSA87.zip
+          Get-FileHash dist/Stoixeia_Simeiou_EGSA87.zip, dist/Stoixeia_Simeiou_EGSA87_portable.exe -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content dist/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Stoixeia_Simeiou_EGSA87
+          path: |
+            stoixeia-simeiou/python/dist/Stoixeia_Simeiou_EGSA87.zip
+            stoixeia-simeiou/python/dist/Stoixeia_Simeiou_EGSA87_portable.exe
+            stoixeia-simeiou/python/dist/SHA256SUMS.txt
+
+      - name: GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Στοιχεία Σημείου ΕΓΣΑ87 ${{ github.ref_name }}
+          body: |
+            **Λήψη:** `Stoixeia_Simeiou_EGSA87.zip` → αποσυμπίεση → `Stoixeia_Simeiou_EGSA87.exe`.
+            Εναλλακτικά ένα αρχείο: `Stoixeia_Simeiou_EGSA87_portable.exe`.
+
+            Τα Windows μπορεί να δείξουν «Τα Windows προστάτευσαν τον υπολογιστή σας», επειδή το πρόγραμμα δεν έχει ψηφιακή υπογραφή:
+            «Περισσότερες πληροφορίες» → «Εκτέλεση οπωσδήποτε». Έλεγχος αρχείων: SHA256SUMS.txt.
+          files: |
+            stoixeia-simeiou/python/dist/Stoixeia_Simeiou_EGSA87.zip
+            stoixeia-simeiou/python/dist/Stoixeia_Simeiou_EGSA87_portable.exe
+            stoixeia-simeiou/python/dist/SHA256SUMS.txt

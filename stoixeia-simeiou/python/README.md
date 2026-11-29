@@ -43,6 +43,15 @@ python -m pytest tests
 Διπλό κλικ στο `build_exe.bat`. Το αποτέλεσμα είναι το `dist\Stoixeia_Simeiou_EGSA87.exe`
 (ένα αρχείο, περίπου 12 MB, δεν χρειάζεται Python στον υπολογιστή που θα τρέξει).
 
+## Εκδόσεις και ενημερώσεις
+
+- Κάθε tag `vX.Y.Z` στο GitHub φτιάχνει αυτόματα (GitHub Actions, `.github/workflows/build-exe.yml`) το πρόγραμμα
+  για Windows και το ανεβάζει στη σελίδα [Releases](https://github.com/bdimitriou/TOPOmap-WebGIS-ktimatologio/releases).
+- Το `__version__` στο `stoixeia_simeiou/__init__.py` πρέπει να είναι ίδιο με το tag, αλλιώς η δημιουργία σταματά.
+- Το πρόγραμμα ελέγχει στην εκκίνηση (και με το κουμπί «Έλεγχος για ενημέρωση») αν υπάρχει νεότερη έκδοση στα Releases
+  και εμφανίζει μπάρα με σύνδεσμο λήψης. Στέλνει μόνο ένα αίτημα στο api.github.com· χωρίς internet δεν εμφανίζει τίποτα.
+  Απενεργοποίηση: `"check_updates": false` στο `~/.stoixeia_simeiou.json`.
+
 ## Παράμετροι
 
 ΤΜ87: GRS80, λ₀ = 24°, k₀ = 0,9996, E₀ = 500 000 m. ΕΓΣΑ87 → WGS84 με 3 παραμέτρους
