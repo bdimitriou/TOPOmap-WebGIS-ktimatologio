@@ -1,9 +1,13 @@
 # Φτιάχνει το πρόγραμμα για Windows και το ανεβάζει σε GitHub Release.
-# Νέα έκδοση: αλλάξτε το __version__ στο stoixeia-simeiou/python/stoixeia_simeiou/__init__.py,
-# μετά στο GitHub: Releases → Draft a new release → tag ίδιου αριθμού (π.χ. v1.4.0) → Publish release.
+# Νέα έκδοση: αλλάξτε το __version__ στο stoixeia-simeiou/python/stoixeia_simeiou/__init__.py
+# και ανεβάστε το (push). Αν δεν υπάρχει ήδη έκδοση vX.Y.Z, δημιουργείται αυτόματα με τα αρχεία.
+# Εναλλακτικά: Releases → Draft a new release → tag vX.Y.Z → Publish release.
 name: Build Windows exe
 
 on:
+  push:
+    branches: [main, claude/properties-calculation-table-k2dfb8]
+    paths: ["stoixeia-simeiou/python/stoixeia_simeiou/__init__.py"]
   release:
     types: [published]
   workflow_dispatch:
@@ -31,11 +35,22 @@ jobs:
       - name: Έλεγχοι
         run: python -m pytest -q tests
 
-      - name: Η έκδοση ταιριάζει με το tag
-        if: github.event_name == 'release'
+      - name: Έκδοση
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $v = python -c "import stoixeia_simeiou as m; print(m.__version__)"
-          if ("v$v" -ne "${{ github.ref_name }}") { throw "__version__ = $v, tag = ${{ github.ref_name }}" }
+          "tag=v$v" >> $env:GITHUB_OUTPUT
+          if ("${{ github.event_name }}" -eq "release") {
+            if ("v$v" -ne "${{ github.event.release.tag_name }}") { throw "__version__ = $v, tag = ${{ github.event.release.tag_name }}" }
+            "publish=true" >> $env:GITHUB_OUTPUT
+          } elseif ("${{ github.event_name }}" -eq "push") {
+            gh release view "v$v" --repo "${{ github.repository }}" *> $null
+            if ($LASTEXITCODE -eq 0) { "publish=false" >> $env:GITHUB_OUTPUT; Write-Host "Η έκδοση v$v υπάρχει ήδη" }
+            else { "publish=true" >> $env:GITHUB_OUTPUT }
+            $global:LASTEXITCODE = 0
+          } else { "publish=false" >> $env:GITHUB_OUTPUT }
 
       - name: Δημιουργία (φάκελος, λιγότεροι ψευδείς συναγερμοί antivirus)
         run: >
@@ -66,10 +81,13 @@ jobs:
             stoixeia-simeiou/python/dist/SHA256SUMS.txt
 
       - name: Αρχεία στο GitHub Release
-        if: github.event_name == 'release'
+        if: steps.ver.outputs.publish == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.release.tag_name }}
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Στοιχεία Σημείου ΕΓΣΑ87 ${{ steps.ver.outputs.tag }}
+          make_latest: "true"
           append_body: true
           body: |
             **Λήψη:** `Stoixeia_Simeiou_EGSA87.zip` → αποσυμπίεση → `Stoixeia_Simeiou_EGSA87.exe`.

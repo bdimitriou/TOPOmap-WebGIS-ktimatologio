@@ -45,9 +45,9 @@ python -m pytest tests
 
 ## Εκδόσεις και ενημερώσεις
 
-- Κάθε νέα έκδοση που δημοσιεύεται στα Releases του GitHub (tag `vX.Y.Z`) φτιάχνει αυτόματα (GitHub Actions, `.github/workflows/build-exe.yml`) το πρόγραμμα
+- Όταν αλλάζει το `__version__` (push στο `main` ή στο branch εργασίας), ή όταν δημοσιεύεται έκδοση στα Releases, φτιάχνεται αυτόματα (GitHub Actions, `.github/workflows/build-exe.yml`) το πρόγραμμα
   για Windows και επισυνάπτει τα αρχεία στη σελίδα [Releases](https://github.com/bdimitriou/TOPOmap-WebGIS-ktimatologio/releases).
-- Το `__version__` στο `stoixeia_simeiou/__init__.py` πρέπει να είναι ίδιο με το tag, αλλιώς η δημιουργία σταματά.
+- Η έκδοση `vX.Y.Z` δημιουργείται από το `__version__` του `stoixeia_simeiou/__init__.py`· αν υπάρχει ήδη, δεν ξαναδημιουργείται.
 - Το πρόγραμμα ελέγχει στην εκκίνηση (και με το κουμπί «Έλεγχος για ενημέρωση») αν υπάρχει νεότερη έκδοση στα Releases
   και εμφανίζει μπάρα με σύνδεσμο λήψης. Στέλνει μόνο ένα αίτημα στο api.github.com· χωρίς internet δεν εμφανίζει τίποτα.
   Απενεργοποίηση: `"check_updates": false` στο `~/.stoixeia_simeiou.json`.

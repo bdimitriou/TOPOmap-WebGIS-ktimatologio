@@ -5,9 +5,9 @@ import json
 import re
 import urllib.request
 
-from . import __version__
+from . import __repo__, __version__
 
-REPO = "bdimitriou/TOPOmap-WebGIS-ktimatologio"
+REPO = __repo__
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 PAGE = f"https://github.com/{REPO}/releases/latest"
 
